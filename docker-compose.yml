@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # Development service with hot reload
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - ${VAULT_PATH:-./test-vault}:/vault:ro
+    environment:
+      - VAULT_PATH=/vault
+      - NODE_ENV=development
+    stdin_open: true
+    tty: true
+    command: pnpm dev
+
+  # Build service for creating production build
+  build:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./dist:/app/dist
+    command: pnpm build
+
+  # Test service
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: pnpm test:run
